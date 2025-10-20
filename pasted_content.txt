@@ -1,0 +1,274 @@
+
+---
+
+# 🏥 Software Requirements Specification (SRS)
+
+## For: **Drug Policy Validation Web Application**
+
+---
+
+## 1. Introduction
+
+### 1.1 Purpose
+
+The purpose of this document is to define the requirements for the **Drug Policy Validation Web Application** developed for the hospital.
+This system allows drug suppliers or internal staff to **upload or enter drug details**, after which the system automatically **validates the drug** against the hospital’s approved drug policy.
+The application will display a **“Yes”** if the drug complies with policy or a **“No”** if it does not.
+
+---
+
+### 1.2 Scope
+
+The Drug Policy Validation Web Application will:
+
+* Enable users to enter or upload drug details.
+* Automatically verify the drug against the hospital’s drug policy.
+* Display results clearly as “Yes” or “No”.
+* Provide a **dashboard** for hospital administrators to manage and view:
+
+  * Drug policy records
+  * Uploaded drug requests
+  * Approval status and statistics
+
+The system will be web-based, accessible through a browser, and optimized for desktop and tablet use.
+
+---
+
+### 1.3 Definitions, Acronyms, and Abbreviations
+
+| Term         | Definition                                                           |
+| ------------ | -------------------------------------------------------------------- |
+| SRS          | Software Requirements Specification                                  |
+| UI           | User Interface                                                       |
+| DBMS         | Database Management System                                           |
+| SQL          | Structured Query Language                                            |
+| Policy Match | The condition when a drug conforms to the hospital’s approval policy |
+
+---
+
+### 1.4 References
+
+* Hospital Drug Policy Document (provided by client)
+* WHO Drug Database (for standard reference)
+* Web design standards: W3C HTML5 and CSS3 specifications
+
+---
+
+## 2. Overall Description
+
+### 2.1 Product Perspective
+
+This system is a **standalone web application** that interacts with a **central database** containing the hospital’s drug policy.
+It will be built with a **client-server architecture**, where:
+
+* The **frontend** handles user input and result display.
+* The **backend** performs validation against the hospital’s drug policy data.
+* The **dashboard** displays analytics and data for the hospital’s review.
+
+---
+
+### 2.2 Product Functions
+
+1. **Drug Data Entry**
+
+   * User inputs drug details such as name, composition, manufacturer, category, etc.
+
+2. **File Upload (Optional)**
+
+   * User uploads supporting documents (e.g., drug information sheet).
+
+3. **Validation Process**
+
+   * System compares input data with hospital policy stored in the database.
+
+4. **Result Display**
+
+   * Displays “YES” if the drug complies; “NO” otherwise.
+   * Provides a short explanation (e.g., “Not in approved list” or “Contains banned ingredient”).
+
+5. **Dashboard (Admin View)**
+
+   * View all submitted drug entries.
+   * View policy compliance statistics.
+   * Add, update, or delete approved drugs in the policy list.
+   * Export reports (CSV or PDF).
+
+---
+
+### 2.3 User Characteristics
+
+| User Type              | Description                                                     | Technical Expertise      |
+| ---------------------- | --------------------------------------------------------------- | ------------------------ |
+| Drug Supplier          | Enters or uploads drug details for verification.                | Basic computer knowledge |
+| Hospital Administrator | Manages policy data, reviews submissions, and monitors reports. | Intermediate             |
+
+---
+
+### 2.4 Constraints
+
+* Application must work on modern browsers (Chrome, Edge, Firefox).
+* Must support at least **10,000 drug records** efficiently.
+* Validation must execute in less than **2 seconds** per request.
+* No login feature (public submission form + internal dashboard access).
+* Secure file upload (PDF, JPG, PNG under 5MB).
+
+---
+
+### 2.5 Assumptions and Dependencies
+
+* Hospital will provide an initial list of approved drugs in Excel or CSV format.
+* Internet connectivity required for web access.
+* System hosted on a secure cloud server or hospital’s intranet.
+
+---
+
+## 3. Specific Requirements
+
+### 3.1 Functional Requirements
+
+#### **FR1: Drug Data Submission**
+
+* The user shall be able to enter:
+
+  * Drug Name
+  * Generic Name
+  * Composition
+  * Manufacturer
+  * Category
+  * Description (optional)
+* The system shall store this data in the database.
+
+#### **FR2: File Upload**
+
+* The user shall be able to upload optional supporting documents for each submission.
+
+#### **FR3: Drug Policy Validation**
+
+* The system shall check if the entered drug matches any record in the **hospital policy table**.
+* If a match is found, return **“Yes — Drug matches hospital policy”**.
+* If no match is found, return **“No — Drug does not match hospital policy”**.
+* If composition partially matches, the system may return **“Partially Matches”** (optional).
+
+#### **FR4: Result Display**
+
+* The system shall display the validation result with a short reason.
+* The result shall appear instantly after submission.
+
+#### **FR5: Dashboard – Drug Policy Management**
+
+* The admin dashboard shall allow:
+
+  * Viewing all approved drug policies.
+  * Adding a new approved drug.
+  * Editing or deleting existing entries.
+
+#### **FR6: Dashboard – Submission Monitoring**
+
+* Display a list of all user submissions.
+* Show columns: Drug Name, Manufacturer, Date, Result, and Status.
+* Allow export of data in CSV or PDF format.
+
+#### **FR7: Dashboard – Reports**
+
+* Display statistical summaries such as:
+
+  * Total drugs checked
+  * Total approved / disapproved
+  * Top submitted categories
+  * Percentage compliance
+
+---
+
+### 3.2 Non-Functional Requirements
+
+| Category        | Requirement                                                         |
+| --------------- | ------------------------------------------------------------------- |
+| Performance     | Response time < 2s per validation                                   |
+| Scalability     | Support 100 concurrent users                                        |
+| Usability       | Simple, clean, responsive interface                                 |
+| Reliability     | 99% uptime required                                                 |
+| Security        | Sanitized input to prevent SQL injection and file upload validation |
+| Maintainability | Easy database update for policy changes                             |
+| Portability     | Compatible with desktop and tablet browsers                         |
+
+---
+
+## 4. System Design Overview
+
+### 4.1 Architecture
+
+**Client–Server Architecture**
+
+* **Frontend:** HTML5, CSS3, JavaScript (or React)
+* **Backend:** Python Flask / Node.js Express
+* **Database:** MySQL or PostgreSQL
+
+**Modules:**
+
+1. Drug Submission Module
+2. Validation Module
+3. Dashboard Module
+4. Reporting Module
+
+---
+
+### 4.2 Database Schema (Simplified)
+
+**Table: hospital_policy**
+
+| id | drug_name   | generic_name  | approved | category  | composition |
+| -- | ----------- | ------------- | -------- | --------- | ----------- |
+| 1  | Paracetamol | Acetaminophen | Yes      | Analgesic | C8H9NO2     |
+
+**Table: drug_submissions**
+
+| id | drug_name | manufacturer | date_submitted | result | remarks     |
+| -- | --------- | ------------ | -------------- | ------ | ----------- |
+| 1  | Codeine   | ABC Pharma   | 2025-10-09     | No     | Banned drug |
+
+---
+
+### 4.3 Data Flow
+
+**Step 1:** User enters or uploads drug details
+→ **Step 2:** Backend validates against policy table
+→ **Step 3:** Result displayed instantly
+→ **Step 4:** Submission stored for dashboard viewing
+
+---
+
+### 4.4 User Interface Requirements
+
+**Pages:**
+
+1. **Home / Submission Page**
+
+   * Input fields for drug details
+   * “Check Policy” button
+   * Result display box
+
+2. **Dashboard**
+
+   * Tabs: “Policy List”, “Submissions”, “Reports”
+   * Tables with search & filter options
+   * Export button
+
+---
+
+## 5. Future Enhancements
+
+* AI-based fuzzy matching for similar drug names
+* Role-based login system (Supplier / Admin)
+* Integration with National Drug Database APIs
+* Notification system for newly approved drugs
+
+---
+
+## 6. Appendix
+
+* System will comply with hospital IT security policies.
+* Source code will be delivered in modular form for future extensibility.
+* Reports generated via backend API endpoints.
+
+---
+
